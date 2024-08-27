@@ -19,7 +19,7 @@ Brief description of the intent of this document here.
 
 TODO
 
-## 📑 Components & Terminology
+## 📑 Terminology
 
 - Source (`src/`) is the pre-build mirror of (`dist/`); anything that shows up
   in `dist/` needs to be in `src/` with few exceptions (specifically:
