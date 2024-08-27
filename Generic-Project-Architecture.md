@@ -1,7 +1,10 @@
-> The structure of this document was inspired by similar documents from
-> [lowlighter/metrics](https://github.com/lowlighter/metrics/blob/366f8b9dfe3a59656c67d5dcad9950f59c9bc96d/ARCHITECTURE.md)
-> and
-> [GoogleChrome/lighthouse](https://github.com/GoogleChrome/lighthouse/blob/b647117625cf7a6290bc38fa127f0af3122963d7/docs/architecture.md).
+> The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
+> "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
+> document are to be interpreted as described in
+> [BCP 14](https://www.rfc-editor.org/info/bcp14)
+> [[RFC2119](https://www.rfc-editor.org/info/rfc2119)]
+> [[RFC8174](https://www.rfc-editor.org/info/rfc8174)] when, and only when, they
+> appear in UPPERCASE.
 
 Brief description of the intent of this document here.
 
@@ -30,7 +33,9 @@ TODO
 
 <!-- TODO -->
 
-TODO
+TODO (also need to note the differences between projects with different
+"attributes" and what goes into determining a project's attributes (which is
+typically the existence of certain files))
 
 ## 🗜️ Tooling
 
@@ -38,15 +43,29 @@ TODO
 
 TODO
 
-### Using [Xscripts](https://github.com/Xunnamius/xscripts)
+### [Xscripts](https://github.com/Xunnamius/xscripts)
 
 <!-- TODO -->
 
 TODO
 
-### Invoking Tooling Manually
+### [Xchangelog](https://github.com/Xunnamius/xchangelog)
 
 <!-- TODO -->
+
+TODO
+
+### [Xrelease](https://github.com/Xunnamius/xrelease)
+
+<!-- TODO -->
+
+TODO
+
+### [Xpipeline](https://github.com/Xunnamius/xpipeline)
+
+<!-- TODO -->
+
+- `XPIPE_MATRIX_NODE_VERSION` (move into xpipe's docs; also ensure name change)
 
 TODO
 
@@ -60,5 +79,64 @@ TODO
 
 - `.prettierignore` determines ignored files for xscript format and lint (remark
   and prettier) and `analyzeProjectStructure` as the single source of truth
-
-- TODO
+- Root configs expected
+- Next.js build output dir is `build` not `next`
+- Files named `test.X` where `X` is some extension are ignored by the testing
+  framework. All files containing tests should be of the form `*.test.X` where
+  `X` is an extension recognized by said framework.
+- Directories named `test` are _not_ ignored by tooling and must not be a
+  descendant of a `src` directory at any depth.
+- Magic environment variables (describe use):
+  - `VSCODE_INSPECTOR_OPTIONS`
+  - `NODE_ENV`
+  - `XSCRIPTS_TEST_JEST_TRANSPILED`
+  - `XSCRIPTS_FORMAT_RENUMBER_REFERENCES`
+  - `XSCRIPTS_LINT_ALLOW_WARNING_COMMENTS`
+  - `XSCRIPTS_LINT_NO_WARNINGS`
+  - `XSCRIPTS_RELEASE_UPDATE_CHANGELOG`
+- First non-null `bin` entry value from `package.json` is used as primary run
+  target
+  - No `bin` entries should have non-string values, if the `bin` is given at all
+    (enforced by project lint)
+- Root project/package cannot be CLI & NextJs simultaneously
+- "Early lint" (lint) vs "late lint" (project lint)
+- `build` directory, while ignored at the project/package root level, is _not_
+  ignored if it's a descendant of a `src` directory at any depth. That is:
+  `root/build` is ignored while `root/src/build` is not
+- Refuses to run if not in workspace or project root
+- Format works differently if given one or more absolute paths (should probably
+  go in xscripts docs instead)
+- Expects project to be either all `"commonjs"` or all `"module"` type. That is:
+  `package.json` files should rarely if ever diverge from the root project
+  `package.json` `type` field's value. Most projects will be all `"module"`
+  types. (monorepos?)
+- lint-staged format command prettier ignores files unknown to git
+- Projects should always start at version 1.0.0 (semver `<1.0.0` has iffy
+  support with semantic-release)
+- Changelog patcher (returns either an array of replacements or a function that
+  receives a replacement array replacer function and current changelog file
+  contents and returns the new changelog file contents)
+- Releases should never be done on a non-Linux system
+- Breaking change text is part of footer; always must be preceded by trailer +
+  colon (enforced by commit-lint)
+- Source code is in `src`, `src` is the opposite of `dist`, distributes located
+  in `dist`, `src` ==> build ==> `dist`, if it needs to be in `dist` it needs to
+  be in `src` first (with some exceptions)
+- Docs are not touched by formatting (prettier, remark) or linting (remark) by
+  default
+- All test files should have prefixes that identify their scope; should be one
+  of "unit," "integration," "e2e"; for example: `unit-assertions.test.ts`.
+- Note that conventional changelog types first match wins, so order matters very
+  much (perhaps note this in xscripts docs)
+- Don't mess with revert messages (except subject); husky should not allow
+  incorrectly formatted revert commits to succeed (perhaps move this to xscripts
+  docs)
+- Neither `dist` nor its contents are ever considered permanent; it can be
+  deleted at any time by anyone and should be treated as entirely ephemeral
+- In filesystem structure, need to differentiate between what can only appear at
+  project root, what can only appear at package root (are there any files like
+  this?), and what can appear at either project or package root (technically
+  "sub-root", right?); it is likely that .prettierignore should only be at the
+  project root (or, at least, it is the project root .prettierignore that is the
+  single source of truth for several tools and other .prettierignore files are
+  not consistently taken into account)
