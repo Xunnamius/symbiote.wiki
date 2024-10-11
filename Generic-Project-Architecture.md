@@ -140,3 +140,20 @@ TODO
   project root (or, at least, it is the project root .prettierignore that is the
   single source of truth for several tools and other .prettierignore files are
   not consistently taken into account)
+- `JEST_SKIP_SLOW_TESTS` set to `1` or `2` and the reason why this is useful
+  (`1` still lets you launch the debugger with F5 from within the test while `2`
+  prevents any file with "-slow." in its name from ever being executed within
+  vscode; "-slow." files should be rare since they're only necessary when a file
+  has several hundred tests (usually generated) and using this form means tests
+  might be silently ignored whereas with `1` there will be an indication that
+  tests were skipped in the output which is usually ideal)
+- lint:source:all (npmla) lints entire project (including packages) while
+  test:all (npmta) is still limited to the package in which it was executed by
+  default
+- test/fixtures is ignored by most of the tooling. If you have files that need
+  to be type checked (like helper functions for the fixtures), move them into
+  something like test/helpers which is type checked like normal
+- Nested workspaces are not supported
+- Non-typescript files (.ts, .mts, .cts, .tsx) under src are always considered
+  assets by the xscripts build distributables command
+- Pinned dependencies, ncurc, and super-pinned dependencies (preferred)
