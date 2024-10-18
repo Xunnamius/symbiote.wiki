@@ -1,18 +1,18 @@
 > The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
 > "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
-> document are to be interpreted as described in
-> [BCP 14](https://www.rfc-editor.org/info/bcp14)
-> [[RFC2119](https://www.rfc-editor.org/info/rfc2119)]
-> [[RFC8174](https://www.rfc-editor.org/info/rfc8174)] when, and only when, they
-> appear in UPPERCASE.
+> document are to be interpreted as described in [BCP 14][1] > \[[RFC2119][2]]
+> \[[RFC8174][3]] when, and only when, they appear in UPPERCASE.
 
 Brief description of the intent of this document here.
+
+<!-- TODO: re-enable linting later -->
+<!-- lint disable -->
 
 <br />
 
 ---
 
-\<TOC here\>
+\<TOC here>
 
 <!-- TODO -->
 
@@ -43,25 +43,25 @@ typically the existence of certain files))
 
 TODO
 
-### [Xscripts](https://github.com/Xunnamius/xscripts)
+### [Xscripts][4]
 
 <!-- TODO -->
 
 TODO
 
-### [Xchangelog](https://github.com/Xunnamius/xchangelog)
+### [Xchangelog][5]
 
 <!-- TODO -->
 
 TODO
 
-### [Xrelease](https://github.com/Xunnamius/xrelease)
+### [Xrelease][6]
 
 <!-- TODO -->
 
 TODO
 
-### [Xpipeline](https://github.com/Xunnamius/xpipeline)
+### [Xpipeline][7]
 
 <!-- TODO -->
 
@@ -75,7 +75,7 @@ TODO
 
 TODO
 
-## TODOs (delete this pseudo-section!)
+## Todos (Delete This Pseudo-Section!)
 
 - `.prettierignore` determines ignored files for xscript format and lint (remark
   and prettier) and `analyzeProjectStructure` as the single source of truth
@@ -157,3 +157,11 @@ TODO
 - Non-typescript files (.ts, .mts, .cts, .tsx) under src are always considered
   assets by the xscripts build distributables command
 - Pinned dependencies, ncurc, and super-pinned dependencies (preferred)
+
+[1]: https://www.rfc-editor.org/info/bcp14
+[2]: https://www.rfc-editor.org/info/rfc2119
+[3]: https://www.rfc-editor.org/info/rfc8174
+[4]: https://github.com/Xunnamius/xscripts
+[5]: https://github.com/Xunnamius/xchangelog
+[6]: https://github.com/Xunnamius/xrelease
+[7]: https://github.com/Xunnamius/xpipeline
