@@ -121,7 +121,9 @@ TODO
   colon (enforced by commit-lint)
 - Source code is in `src`, `src` is the opposite of `dist`, distributes located
   in `dist`, `src` ==> build ==> `dist`, if it needs to be in `dist` it needs to
-  be in `src` first (with some exceptions)
+  be in `src` first (with some exceptions). And, except for `package.json` and
+  the other contents of `package.json::files`, nothing can ever live outside of
+  `dist`. Nothing. If it needs to be shipped, it's in `dist`.
 - Docs are not touched by formatting (prettier, remark) or linting (remark) by
   default
 - All test files should have prefixes that identify their scope; should be one
@@ -157,6 +159,15 @@ TODO
 - Non-typescript files (.ts, .mts, .cts, .tsx) under src are always considered
   assets by the xscripts build distributables command
 - Pinned dependencies, ncurc, and super-pinned dependencies (preferred)
+- Pseudodecorators, how they work, and why they're useful
+- 'package.json' and 'package' specifiers are always entry points for all
+  packages
+- Presence or absence of commands informs certain tags, which in turn informs
+  certain behavior, such as: buildable, lintable, testable, releasable,
+  generable-docs, generable-changelog vs not-buildable, not-lintable,
+  not-testable, not-releasable
+- `.shared` files at package roots that tell xscripts if the package's commits
+  should be considered global when releasing and building changelog
 
 [1]: https://www.rfc-editor.org/info/bcp14
 [2]: https://www.rfc-editor.org/info/rfc2119
