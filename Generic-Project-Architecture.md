@@ -94,6 +94,7 @@ TODO
   - `XSCRIPTS_LINT_ALLOW_WARNING_COMMENTS`
   - `XSCRIPTS_LINT_NO_WARNINGS`
   - `XSCRIPTS_RELEASE_UPDATE_CHANGELOG`
+  - `XSCRIPTS_SPECIAL_INITIAL_COMMIT`
 - First non-null `bin` entry value from `package.json` is used as primary run
   target
   - No `bin` entries should have non-string values, if the `bin` is given at all
@@ -168,6 +169,19 @@ TODO
   not-testable, not-releasable
 - `.shared` files at package roots that tell xscripts if the package's commits
   should be considered global when releasing and building changelog
+- xrelease commands in subjects of commits \[WIP] \[NOPUSH] \[SKIPCI] \[INIT]
+  etc and what they do (init determines which commit is considered the "first"
+  commit for the purposes of changelog generation and determining the next
+  release version)
+- Hybridrepo with root package with compat tag versions cannot have compat tag
+  range overlap with monorepo tag range for the same package
+- A couple ways to promote a fork into a personal project: the \[INIT] method to
+  if it's a fork of a large project with a bunch of tags and branches/releases
+  and we want to start fresh vs the tag aliasing method for when we want to
+  preserve old releases and old versions and perhaps the old tags themselves as
+  well
+- Breaking changes that do not also include "!" after the scope are not
+  technically xpipeline compliant and are not fully supported by all tooling
 
 [1]: https://www.rfc-editor.org/info/bcp14
 [2]: https://www.rfc-editor.org/info/rfc2119
