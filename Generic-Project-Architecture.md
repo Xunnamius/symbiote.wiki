@@ -80,7 +80,8 @@ TODO
 - `.prettierignore` determines ignored files for xscript format and lint (remark
   and prettier) and `analyzeProjectStructure` as the single source of truth
 - Root configs expected
-- Next.js build output dir is `build` not `next`
+- Next.js build output dir is `build` not `next` (will likely be renamed to
+  `dist` soon)
 - Files named `test.X` where `X` is some extension are ignored by the testing
   framework. All files containing tests should be of the form `*.test.X` where
   `X` is an extension recognized by said framework.
@@ -100,23 +101,27 @@ TODO
   - No `bin` entries should have non-string values, if the `bin` is given at all
     (enforced by project lint)
 - Root project/package cannot be CLI & NextJs simultaneously
-- "Early lint" (lint) vs "late lint" (project lint)
 - `build` directory, while ignored at the project/package root level, is _not_
   ignored if it's a descendant of a `src` directory at any depth. That is:
   `root/build` is ignored while `root/src/build` is not
 - Refuses to run if not in workspace or project root
-- Format works differently if given one or more absolute paths (should probably
-  go in xscripts docs instead)
 - Expects project to be either all `"commonjs"` or all `"module"` type. That is:
   `package.json` files should rarely if ever diverge from the root project
-  `package.json` `type` field's value. Most projects will be all `"module"`
-  types. (monorepos?)
+  `package.json` `type` field's value. Most projects will be all `"commonjs"`
+  types for the foreseeable future, but with many `*.mjs` files.
 - lint-staged format command prettier ignores files unknown to git
 - Projects should always start at version 1.0.0 (semver `<1.0.0` has iffy
   support with semantic-release)
+- Post-npm-install scripts can appear at any project or package root and will
+  all be executed whenever `npm install` (not `npm install X`) is run
+- Additional assets exporter (returns either an array of RawAssetMappings or a
+  function that receives a ProjectMetadata and an output object (containing
+  debug and log functions) and returns an array of RawAssetMappings)
 - Changelog patcher (returns either an array of replacements or a function that
   receives a replacement array replacer function and current changelog file
   contents and returns the new changelog file contents)
+- Renovations should never be done in an environment where logs are publicly
+  accessible (such as a CI environment like GitHub Actions)
 - Releases should never be done on a non-Linux system
 - Breaking change text is part of footer; always must be preceded by trailer +
   colon (enforced by commit-lint)
@@ -172,16 +177,143 @@ TODO
 - xrelease commands in subjects of commits \[WIP] \[NOPUSH] \[SKIPCI] \[INIT]
   etc and what they do (init determines which commit is considered the "first"
   commit for the purposes of changelog generation and determining the next
-  release version)
+  release version; the tag version of init is the "0.0.0-init" version suffix)
 - Hybridrepo with root package with compat tag versions cannot have compat tag
   range overlap with monorepo tag range for the same package
 - A couple ways to promote a fork into a personal project: the \[INIT] method to
   if it's a fork of a large project with a bunch of tags and branches/releases
   and we want to start fresh vs the tag aliasing method for when we want to
   preserve old releases and old versions and perhaps the old tags themselves as
-  well
+  well; we can also use the "0.0.0-init" version suffix (i.e.
+  `package-name@0.0.0-init`)
 - Breaking changes that do not also include "!" after the scope are not
   technically xpipeline compliant and are not fully supported by all tooling
+- `conventional.config.cjs` patches global `Proxy` and `spawn` objects via a
+  side-effect to hack around odd design decisions in upstream
+  conventional-changelog-\* packages. As a result, conventional.config.cjs needs
+  to be imported and fully loaded (i.e. appropriate globals patched) before any
+  conventional-changelog-\* packages are imported. For the changelog and release
+  commands, this happens at the top of their respective files. Manual invocation
+  looks like this:
+  `bash NODE_OPTIONS='--require @-xun/scripts/assets/conventional.config.cjs' XSCRIPTS_SPECIAL_INITIAL_COMMIT='N/A' NPM_TOKEN="$(npx --yes dotenv-cli -p NPM_TOKEN)" GH_TOKEN="$(npx --yes dotenv-cli -p GITHUB_TOKEN)" HUSKY=0 UPDATE_CHANGELOG=true GIT_AUTHOR_NAME="$(npx --yes dotenv-cli -p GIT_AUTHOR_NAME)" GIT_COMMITTER_NAME="$(npx --yes dotenv-cli -p GIT_COMMITTER_NAME)" GIT_AUTHOR_EMAIL="$(npx --yes dotenv-cli -p GIT_AUTHOR_EMAIL)" GIT_COMMITTER_EMAIL="$(npx --yes dotenv-cli -p GIT_COMMITTER_EMAIL)" npx --no-install semantic-release --no-ci --extends "$(pwd)/release.config.cjs" --dry-run `
+- Adding `.ignore` to the end of a package's root directory (e.g.
+  `/my/repo/packages/pkg-1` => `/my/repo/packages/pkg-1.ignore`) causes most
+  tooling (test, release, lint, build distributables unless importing from
+  ignored package) to pretend as if the package, its root directory, and its
+  contents do not exist.
+- A mapping between xscripts commands and the configuration files those commands
+  require (due to the executables used); this lets us create pared-down
+  repositories such as when cloning a large project with a build/test/release
+  flow that we want to bolt xscripts onto (see xchangelog and xrelease for
+  examples)
+- Never modify package.json `version` by hand
+- Codecov "well-known flag" syntax: `project.<branch>` (root package only) and
+  `package.<branch>_<package-id>`. Special rule: any upload from a polyrepo or
+  hybridrepo root package must use both the `project.main` and
+  `package.main_root` flags. All other uploads must use only a single
+  `package.<branch>_<package-id>` flag. Well-known flags will be truncated to 44
+  characters. Additional "not well-known" unrelated flags are allowed.
+- Exclude/ignore globs in tsconfig files should use wide syntax (e.g.
+  `**/something/**/*`) so that negations can be done properly; package-specific
+  lint files coming from packages that are not the root package (in a
+  hybridrepo) must not ignore the packages/ dir, since their exclude patterns
+  are used when linting
+- Everything outside of a src/ dir, if included in distributables, is considered
+  an asset
+- Important to specify all package.json::files, including implicit ones like
+  package.json for the benefit of tooling (specifically changelog generation)
+- `git config remote.upstream.tagopt --no-tags` to prevent tags coming from
+  upstream when we're working on a downstream fork (see
+  [https://gist.github.com/Xunnamius/e14923f87fee948b174e400a144a371d][8] for
+  more)
+- Accidental publication is not a concern because it would require manually
+  bumping the version (meaning it wasn't an accident even if very ill-advised)
+- When calculating coverage, all build targets will be included including those
+  imported from other packages.
+- "standard-protect" restricts deletions of, requires signed commits for, and
+  blocks force pushes to the repository's main branch and any maintenance
+  branches; "canary-protect" restricts deletions of and requires signed commits
+  for the repository's canary branch(es), but does NOT block force pushes to
+  these branches
+- Orphaned assets? Do we have any? If so, they should be listed somewhere
+- Terminology: asset (the real thing in the project) vs asset path (its path) vs
+  transformer (the things in ./src/assets/transformers)
+
+## `--assets-preset` Choices
+
+No deletions with these presets yet, but here are the presets currently:
+
+**`"minimal"`:**
+
+- `codecovConfigProjectBase`
+- `editorConfigProjectBase`
+- `dotEnvDefaultConfigPackageBase`
+  > Will also pull in .env (dummy file)
+- `gitattributesConfigProjectBase`
+- `gitignoreConfigProjectBase`
+- `ncuConfigProjectBase`
+- `prettierIgnoreConfigProjectBase`
+- `remarkConfigProjectBase`
+- `xchangelogConfigProjectBase`
+- `packageJsonConfigPackageBase`
+  > Will selectively and carefully renovate this file
+- `prettierConfigProjectBase`
+- `xreleaseConfigProjectBase`
+- `Tsconfig.ProjectBase`
+  > Will also pull in the other tsc\*.json files when necessary
+
+**`"basic"` (and, currently, `"cli"`):**
+
+- _`...minimal`_
+- `directoryGithubConfigProjectBase`
+  > Will pull in different .github configuration files depending on preset
+- `directoryHuskyProjectBase`
+- `directoryVscodeProjectBase`
+- `directorySrcPackageBase`
+- `directoryTestPackageBase`
+- `directoryTypesProjectBase`
+- `babelConfigProjectBase`
+- `changelogPatchConfigPackageBase`
+- `commitlintConfigProjectBase`
+- `eslintConfigProjectBase`
+- `gacConfigPackageBase`
+- `jestConfigProjectBase`
+- `lintStagedConfigProjectBase`
+- `markdownReadmePackageBase`
+  > Will selectively and carefully renovate this file
+- `markdownSecurityProjectBase`
+- `spellcheckIgnoreConfigProjectBase`
+- `turboConfigProjectBase`
+
+**`"lib"` (and `"lib-esm"`):**
+
+- _`...basic`_
+- `directoryWikiProjectBase`
+- `allContributorsConfigProjectBase`
+- `markdownArchitectureProjectBase`
+- `markdownContributingProjectBase`
+- `markdownLicensePackageBase`
+- `markdownMaintainingProjectBase`
+- `tstycheConfigProjectBase`
+
+**`lib-"web"`:**
+
+- _`...basic`_
+- `directoryWikiProjectBase`
+- `browserslistrcConfigProjectBase`
+
+**`"react"`:**
+
+- _`...minimal`_
+- `browserslistrcConfigProjectBase`
+- `postcssConfigProjectBase`
+- `tailwindConfigProjectBase`
+- `webpackConfigProjectBase`
+
+**`"nextjs"`:**
+
+- _`...react`_ (without `webpackConfigProjectBase`)
+- `nextjsConfigProjectBase`
 
 [1]: https://www.rfc-editor.org/info/bcp14
 [2]: https://www.rfc-editor.org/info/rfc2119
@@ -190,3 +322,4 @@ TODO
 [5]: https://github.com/Xunnamius/xchangelog
 [6]: https://github.com/Xunnamius/xrelease
 [7]: https://github.com/Xunnamius/xpipeline
+[8]: https://gist.github.com/Xunnamius/e14923f87fee948b174e400a144a371d
