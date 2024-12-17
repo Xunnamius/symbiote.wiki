@@ -243,71 +243,65 @@ TODO
 
 No deletions with these presets yet, but here are the presets currently:
 
-**`"minimal"`:**
+**`"basic"`:**
 
 - `codecovConfigProjectBase`
 - `editorConfigProjectBase`
 - `dotEnvDefaultConfigPackageBase`
   > Will also pull in .env (dummy file)
 - `gitattributesConfigProjectBase`
+- `directoryGithubConfigProjectBase`
+  > Will pull in different .github configuration files depending on preset
 - `gitignoreConfigProjectBase`
+- `directoryHuskyProjectBase`
 - `ncuConfigProjectBase`
 - `prettierIgnoreConfigProjectBase`
 - `remarkConfigProjectBase`
-- `xchangelogConfigProjectBase`
-- `packageJsonConfigPackageBase`
-  > Will selectively and carefully renovate this file
-- `prettierConfigProjectBase`
-- `xreleaseConfigProjectBase`
-- `Tsconfig.ProjectBase`
-  > Will also pull in the other tsc\*.json files when necessary
-
-**`"basic"` (and, currently, `"cli"`):**
-
-- _`...minimal`_
-- `directoryGithubConfigProjectBase`
-  > Will pull in different .github configuration files depending on preset
-- `directoryHuskyProjectBase`
+- `spellcheckIgnoreConfigProjectBase`
 - `directoryVscodeProjectBase`
-- `directorySrcPackageBase`
-- `directoryTestPackageBase`
-- `directoryTypesProjectBase`
 - `babelConfigProjectBase`
 - `changelogPatchConfigPackageBase`
 - `commitlintConfigProjectBase`
+- `xchangelogConfigProjectBase`
 - `eslintConfigProjectBase`
 - `gacConfigPackageBase`
 - `jestConfigProjectBase`
 - `lintStagedConfigProjectBase`
+- `packageJsonConfigPackageBase`
+- `prettierConfigProjectBase`
 - `markdownReadmePackageBase`
-  > Will selectively and carefully renovate this file
+- `xreleaseConfigProjectBase`
 - `markdownSecurityProjectBase`
-- `spellcheckIgnoreConfigProjectBase`
+- `directorySrcPackageBase`
+- `directoryTestPackageBase`
+- `Tsconfig.ProjectBase`
+  > Will also pull in the other tsc\*.json files when necessary
+- `tstycheConfigProjectBase`
 - `turboConfigProjectBase`
+- `directoryTypesProjectBase`
 
-**`"lib"` (and `"lib-esm"`):**
+**`"lib"` (and `"lib-esm"` and, currently, `"cli"`):**
 
 - _`...basic`_
-- `directoryWikiProjectBase`
 - `allContributorsConfigProjectBase`
 - `markdownArchitectureProjectBase`
 - `markdownContributingProjectBase`
 - `markdownLicensePackageBase`
+  > Will be generated for every package including monorepo root packages
 - `markdownMaintainingProjectBase`
-- `tstycheConfigProjectBase`
 
 **`lib-"web"`:**
 
-- _`...basic`_
-- `directoryWikiProjectBase`
+- _`...lib`_
 - `browserslistrcConfigProjectBase`
 
 **`"react"`:**
 
-- _`...minimal`_
+- _`...basic`_
 - `browserslistrcConfigProjectBase`
 - `postcssConfigProjectBase`
 - `tailwindConfigProjectBase`
+- `vercelConfigProjectBase`
 - `webpackConfigProjectBase`
 
 **`"nextjs"`:**
