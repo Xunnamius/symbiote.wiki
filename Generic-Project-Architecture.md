@@ -118,6 +118,7 @@ TODO
   - `SYMBIOTE_LINT_NO_WARNINGS`
   - `SYMBIOTE_RELEASE_UPDATE_CHANGELOG`
   - `SYMBIOTE_SPECIAL_INITIAL_COMMIT`
+  - `SYMBIOTE_RELEASE_WITH_FORCE`
 
 - First non-null `bin` entry value from `package.json` is used as primary run
   target
@@ -361,13 +362,32 @@ TODO
   "turbo:\*" commands from the formerly-releasable packages' `package.json`
   files and deleting their `turbo.json` files).
 
-- Releases should be done from the branch AND REMOTE that the release should be
-  generated from. For example, if there's a repo with "origin" and "upstream"
-  remotes, and releases should be performed on "upstream," then we need to
-  switch to upstream/main or upstream/canary or whichever upstream branch is
-  responsible for the releases.
+- Releases rely on package.json's repository field to determine where new GitHub
+  releases should be created, which remotes get updated, etc.
+
+- Templates support the following syntax:
+
+  - **`{{contextVariable}}`** is replaced with the value of `contextVariable` or
+    the literal string `{{contextVariable}}` if `contextVariable` is falsy
+  - **`{{contextVariable.with.props}}`** is replaced with the value of
+    `contextVariable.with.props`, or the literal string
+    `{{contextVariable.with.props}}` if `contextVariable` or
+    `contextVariable.with.props` is falsy
+  - **`{{contextVariable:link text}}`** is replaced with
+    `[link text](the value of contextVariable)`
+  - **`{{contextVariable|default text}}`** is replaced with the value of
+    `contextVariable` or the literal string `default text` if `contextVariable`
+    is falsy
+  - **`{{contextVariable|}}`** is replaced with the value of `contextVariable`
+    or an empty string if `contextVariable` is falsy
+  - **`{{contextVariable+/}}`** is replaced with the value of
+    `contextVariable + "/"` or an empty string if `contextVariable` is falsy
 
 - `import-aliases.mjs`
+
+- Adding a new package to a monorepo should be accompanied by a `...@0.0.0-init`
+  tag for the commit that initially adds the package. The `project init` command
+  should do this automatically when creating/initializing a new subroot package.
 
 ## `--assets-preset` Choices
 
