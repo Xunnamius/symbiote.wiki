@@ -385,9 +385,12 @@ TODO
 
 - `import-aliases.mjs`
 
-- Adding a new package to a monorepo should be accompanied by a `...@0.0.0-init`
-  tag for the commit that initially adds the package. The `project init` command
-  should do this automatically when creating/initializing a new subroot package.
+- Adding a new package to a monorepo should be accompanied by a commit with a
+  message indicating the creation of the new "stub" package, then a
+  `npm install --force`, then a regeneration of the configuration files that
+  contain the project's aliases, and then finally a `...@0.0.0-init` tag for the
+  recently created "stub" package commit. The `project init` command should do
+  this automatically when creating/initializing a new subroot package.
 
 ## `--assets-preset` Choices
 
