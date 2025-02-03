@@ -108,6 +108,11 @@ TODO
 - Directories named `test` are _not_ ignored by tooling and must not be a
   descendant of a `src` directory at any depth.
 
+- `globPathsExclusiveToRootPackage` describes all root files that, when changed,
+  will _not_ be included in pathspecs for sub-packages by xchangelog and
+  xrelease when running symbiote. These files belong exclusively to the root
+  package.
+
 - Magic environment variables (describe use):
 
   - `VSCODE_INSPECTOR_OPTIONS`
@@ -230,9 +235,10 @@ TODO
   should be considered global when releasing and building changelog
 
 - xrelease commands in subjects of commits \[WIP] \[NOPUSH] \[SKIPCI] \[INIT]
-  etc and what they do (init determines which commit is considered the "first"
-  commit for the purposes of changelog generation and determining the next
-  release version; the tag version of init is the "0.0.0-init" version suffix)
+  (and \[skip release]/\[release skip] from xrelease) etc and what they do (init
+  determines which commit is considered the "first" commit for the purposes of
+  changelog generation and determining the next release version; the tag version
+  of init is the "0.0.0-init" version suffix)
 
 - Hybridrepo with root package with compat tag versions cannot have compat tag
   range overlap with monorepo tag range for the same package
@@ -323,44 +329,26 @@ TODO
   should not be released should exclude the "release" script from their
   package.json. Same with building changelog, docs, and the other scripts.
 
-- Remote caching with Turbo and xpipeline
-
-- It is not recommended to have multiversal imports in a repository that also
-  has released or releasable sub-roots only because Turbo is not able to
-  de-duplicate all of the work in the most optimal way possible. It's not a big
-  deal, but still something to note.
-
 - "Multiversal imports" are imports of local files from packages other than the
   package doing the importing. Multiversal imports do not use the package's real
-  name, but instead use the "multiversal" alias. Multiversal imports are not
+  name, but instead use the "multiversal" alias. When a package is built, its
+  multiversal imports will be included in the released distributables as if they
+  were part of the package's own source code. Multiversal imports are not
   allowed when symbiote is not operating in multiversal mode and will cause an
   error if encountered.
 
-- Symbiote's multiversal mode is activated by default for hybridrepos and cannot
-  be disabled. If a hybridrepo is missing the appropriate "turbo:init" script in
-  its root package.json file (i.e. includes the string "--multiversal" but not
-  "--multiversal=false" in a "turbo:init" script in the package.json::scripts
-  field), an error will be thrown.
+  Symbiote's multiversal mode can be activated/deactivated by using
+  \--multiversal or --not-multiversal or omitting multiversal flags entirely
+  (--not-multiversal is default).
 
-  Symbiote's multiversal mode is deactivated by default for polyrepos and cannot
-  be enabled. The presence of a "turbo:init" script in a polyrepo's root
-  package.json file that includes "--multiversal" and not "--multiversal=false"
-  will cause an error to be thrown.
-
-  Symbiote's multiversal mode can be activated/deactivated for non-hybrid
-  monorepos by specifying either "--multiversal" (and not
-  "--multiversal=false"), omitting "--multiversal" (or including
-  "--multiversal=false"), or omitting the "turbo:init" script entirely.
+- When an error occurs and the error message is not verbose enough, use debug
+  mode to see the complete error message, its stack, and related context.
+  (should also go into cli-utils docs)
 
 - Polyrepo: releasable root package and no others. Hybridrepo (hybrid monorepo):
-  releasable root package and zero or more workspace packages that, by default,
-  are not releasable (but can be made releasable by adding the appropriate
-  "turbo:\*" commands to the now-releasable packages' `package.json` files and
-  including appropriate `turbo.json` files). Monorepo (non-hybrid monorepo):
-  non-releasable root package and zero or more workspace packages that are
-  releasable (but can be made non-releasable by removing the appropriate
-  "turbo:\*" commands from the formerly-releasable packages' `package.json`
-  files and deleting their `turbo.json` files).
+  releasable root package and zero or more workspace packages. Monorepo
+  (non-hybrid monorepo): non-releasable root package and zero or more workspace
+  packages that are releasable.
 
 - Releases rely on package.json's repository field to determine where new GitHub
   releases should be created, which remotes get updated, etc.
@@ -430,7 +418,6 @@ No deletions with these presets yet, but here are the presets currently:
 - `Tsconfig.ProjectBase`
   > Will also pull in the other tsc\*.json files when necessary
 - `tstycheConfigProjectBase`
-- `turboConfigProjectBase`
 - `directoryTypesProjectBase`
 
 **`"lib"` (and `"lib-esm"` and, currently, `"cli"`):**
