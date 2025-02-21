@@ -226,6 +226,25 @@ TODO
 - 'package.json' and 'package' specifiers are always entry points for all
   packages
 
+- Since the semantic-release namespace is shadowed by xrelease (@-xun/run),
+  semantic-release ecosystem plugins cannot be reliably installed by consumers
+  of symbiote as a dependency (or dev dependency) alongside symbiote. This is
+  because semantic-release ecosystem plugins will attempt to install the real
+  semantic-release over `"semantic-release": "npm:@-xun/release@^..."` if
+  semantic-release's latest version is greater than @-xun/release's. To work
+  around this, symbiote bundles all of the official semantic-release ecosystem
+  plugins as its own package.json dependencies. This means, in addition to
+  semantic-release's [default plugins][9] which are always available, the
+  following plugins are available to consumers of symbiote without having to
+  install them separately:
+
+  - `@semantic-release/git`
+  - `@semantic-release/exec`
+
+Also note that the internal symbiote plugin for semantic-release functionally
+replaces `@semantic-release/release-notes-generator` and
+`@semantic-release/changelog `.
+
 - Presence or absence of commands informs certain tags, which in turn informs
   certain behavior, such as: buildable, lintable, testable, releasable,
   generable-docs, generable-changelog vs not-buildable, not-lintable,
@@ -457,3 +476,5 @@ No deletions with these presets yet, but here are the presets currently:
 [6]: https://github.com/Xunnamius/xrelease
 [7]: https://github.com/Xunnamius/xpipeline
 [8]: https://gist.github.com/Xunnamius/e14923f87fee948b174e400a144a371d
+[9]:
+  https://github.com/semantic-release/semantic-release/blob/master/docs/usage/plugins.md#default-plugins
