@@ -114,7 +114,6 @@ TODO
   package.
 
 - Magic environment variables (describe use):
-
   - `VSCODE_INSPECTOR_OPTIONS`
   - `NODE_ENV`
   - `SYMBIOTE_TEST_JEST_TRANSPILED`
@@ -124,10 +123,10 @@ TODO
   - `SYMBIOTE_RELEASE_UPDATE_CHANGELOG`
   - `SYMBIOTE_SPECIAL_INITIAL_COMMIT`
   - `SYMBIOTE_RELEASE_WITH_FORCE`
+  - `JEST_RESOLVE_NO_ESM`
 
 - First non-null `bin` entry value from `package.json` is used as primary run
   target
-
   - No `bin` entries should have non-string values, if the `bin` is given at all
     (enforced by project lint)
 
@@ -234,10 +233,9 @@ TODO
   semantic-release's latest version is greater than @-xun/release's. To work
   around this, symbiote bundles all of the official semantic-release ecosystem
   plugins as its own package.json dependencies. This means, in addition to
-  semantic-release's [default plugins][9] which are always available, the
+  semantic-release's [default plugins][8] which are always available, the
   following plugins are available to consumers of symbiote without having to
   install them separately:
-
   - `@semantic-release/git`
   - `@semantic-release/exec`
 
@@ -317,7 +315,7 @@ replaces `@semantic-release/release-notes-generator` and
 
 - `git config remote.upstream.tagopt --no-tags` to prevent tags coming from
   upstream when we're working on a downstream fork (see
-  [https://gist.github.com/Xunnamius/e14923f87fee948b174e400a144a371d][8] for
+  [https://gist.github.com/Xunnamius/e14923f87fee948b174e400a144a371d][9] for
   more)
 
 - Accidental publication is not a concern because it would require manually
@@ -373,7 +371,6 @@ replaces `@semantic-release/release-notes-generator` and
   releases should be created, which remotes get updated, etc.
 
 - Templates support the following syntax:
-
   - **`{{contextVariable}}`** is replaced with the value of `contextVariable` or
     the literal string `{{contextVariable}}` if `contextVariable` is falsy
   - **`{{contextVariable.with.props}}`** is replaced with the value of
@@ -475,6 +472,6 @@ No deletions with these presets yet, but here are the presets currently:
 [5]: https://github.com/Xunnamius/xchangelog
 [6]: https://github.com/Xunnamius/xrelease
 [7]: https://github.com/Xunnamius/xpipeline
-[8]: https://gist.github.com/Xunnamius/e14923f87fee948b174e400a144a371d
-[9]:
+[8]:
   https://github.com/semantic-release/semantic-release/blob/master/docs/usage/plugins.md#default-plugins
+[9]: https://gist.github.com/Xunnamius/e14923f87fee948b174e400a144a371d
